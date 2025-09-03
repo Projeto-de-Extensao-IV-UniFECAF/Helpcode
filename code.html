@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitação de Apoio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #FDE0C0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 500px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        form label {
+            font-size: 16px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        form input, form select, form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #893D0D;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #F57C00;
+        }
+
+        #status {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        #mensagens-rapidas {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #mensagens-rapidas button {
+            padding: 10px;
+            background-color: #F57C00;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        #mensagens-rapidas button:hover {
+            background-color: #893D0D;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Solicitação de Apoio</h1>
+        <form id="form">
+            <label for="tipo-apoio">Que tipo de apoio você precisa?</label>
+            <select id="tipo-apoio" required>
+                <option value="médico">Médico</option>
+                <option value="psicológico">Psicológico</option>
+                <option value="educacional">Educacional</option>
+                <option value="segurança">Segurança</option>
+                <option value="informações">Informações</option>
+            </select>
+
+            <label for="andar">Qual andar você está?</label>
+            <input type="text" id="andar" placeholder="Ex: 2º Andar" required>
+
+            <label for="sala">Qual sala você está?</label>
+            <input type="text" id="sala" placeholder="Ex: Sala 203" required>
+
+            <label for="mensagem">Digite sua mensagem:</label>
+            <textarea id="mensagem" placeholder="Explique sua situação..."></textarea>
+
+            <label for="deficiencia">Você possui deficiência física?</label>
+            <select id="deficiencia">
+                <option value="não">Não</option>
+                <option value="sim">Sim</option>
+            </select>
+
+            <div id="opcoes-deficiencia" style="display: none;">
+                <label for="deficiencia-tipo">Qual tipo de deficiência?</label>
+                <select id="deficiencia-tipo">
+                    <option value="visual">Visual</option>
+                    <option value="motora">Motora</option>
+                    <option value="auditiva">Auditiva</option>
+                    <option value="outra">Outra</option>
+                </select>
+            </div>
+
+            <div id="status"></div>
+
+            <button type="button" id="enviar" onclick="enviarParaWhatsApp()">Enviar Solicitação</button>
+        </form>
+        
+        <!-- Mensagens Rápidas -->
+        <div id="mensagens-rapidas">
+            <button onclick="adicionarMensagem('Estou com crise de ansiedade, preciso de ajuda rápida!')">Crise de Ansiedade</button>
+            <button onclick="adicionarMensagem('Estou tendo dificuldades para respirar, preciso de ajuda médica!')">Dificuldade Respiratória</button>
+            <button onclick="adicionarMensagem('Estou perdido, preciso de informações sobre como sair daqui.')">Informações</button>
+            <button onclick="adicionarMensagem('Preciso de segurança, alguém está me ameaçando!')">Segurança</button>
+        </div>
+    </div>
+
+    <script>
+        // Função para enviar solicitação via WhatsApp
+        function enviarParaWhatsApp() {
+            const tipoApoio = document.getElementById("tipo-apoio").value;
+            const andar = document.getElementById("andar").value;
+            const sala = document.getElementById("sala").value;
+            const mensagem = document.getElementById("mensagem").value.trim();
+            const deficiencia = document.getElementById("deficiencia").value;
+            const deficienciaTipo = document.getElementById("deficiencia-tipo").value;
+
+            // Mensagem formatada para enviar via WhatsApp
+            let texto = `*Tipo de Apoio:* ${tipoApoio}\n*Andar:* ${andar}\n*Sala:* ${sala}\n*Mensagem:* ${mensagem}`;
+            
+            if (deficiencia === 'sim') {
+                texto += `\n*Deficiência Física:* ${deficienciaTipo}`;
+            }
+
+            // Enviar mensagem para WhatsApp (substitua pelo número do WhatsApp)
+            const foneDestino = "5583999999999";  // Número de destino
+            const link = `https://wa.me/${foneDestino}?text=${encodeURIComponent(texto)}`;
+            window.open(link, "_blank");
+
+            // Exibir status de envio
+            const statusElement = document.getElementById("status");
+            statusElement.innerHTML = "Sua solicitação foi enviada com sucesso!";
+            statusElement.className = "sucesso";
+        }
+
+        // Exibir opções de deficiência ao selecionar "Sim"
+        document.getElementById("deficiencia").addEventListener("change", function() {
+            const deficienciaSelecionada = this.value;
+            const opcoesDeficiencia = document.getElementById("opcoes-deficiencia");
+            if (deficienciaSelecionada === "sim") {
+                opcoesDeficiencia.style.display = "block";
+            } else {
+                opcoesDeficiencia.style.display = "none";
+            }
+        });
+
+        // Adicionar mensagem rápida ao campo de mensagem
+        function adicionarMensagem(texto) {
+            document.getElementById("mensagem").value = texto;
+        }
+    </script>
+</body>
+</html>
